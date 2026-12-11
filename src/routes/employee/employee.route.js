@@ -1,0 +1,22 @@
+const express = require('express');
+
+const {createEmployeeController, retrieveEmployeesController, retrieveSingleEmployeesController, deleteEmployeeController,upadateEmployeeController} = require('../../controller/employee.controller')
+
+const route = express.Router();
+
+// create employee
+route.post('/create-employee',createEmployeeController);
+
+// retrive data
+route.get('/retrieve-employees',retrieveEmployeesController)
+
+// retrieve single data
+route.get('/retrieve-employee/:id',retrieveSingleEmployeesController)
+
+// delete data
+route.delete('/delete-employee/:id',deleteEmployeeController)
+
+// update data
+route.put('/update-employee/:id',upadateEmployeeController);
+
+module.exports = route;
