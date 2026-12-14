@@ -102,7 +102,7 @@ const upadateEmployeeController = async (req, res) => {
             return res.status(404).json({ message: 'Employee number not found', status: false, data: null });
         }
 
-        const record = await Employee.findOneAndReplace({_id:id}, data,{returnDocument:'after',runValidators:true})
+        const record = await Employee.findOneAndReplace({ _id: id }, data, { returnDocument: 'after', runValidators: true })
 
         res.status(201).json({ message: 'Employee data created', status: true, data: record });
 
@@ -112,6 +112,60 @@ const upadateEmployeeController = async (req, res) => {
 
 }
 
+const retrieveEmployeeDataByPaginationController = async (req, res) => {
+    try {
+        console.log("> Retrieve Employees Data by Pagination API");
+
+        const page = Number(req.query.page ?? 1);
+        const limit = Number(req.query.limit ?? 10);
+
+        const skip = (page - 1) * limit;
+
+        const totalRecords = await Employee.countDocuments();
+        const totalPages = Math.ceil(totalRecords / limit);
+
+        const records = await Employee.find().skip(skip).limit(limit);
+
+        return res.status(200).json({
+            message: 'Pagination data retrieved',
+            status: true,
+            data: records,
+            pagination: {
+                currentPage: page,
+                limit: limit,
+                totalRecords: totalRecords,
+                totalPages: totalPages
+            }
+        })
+
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal Server Error', err: error, status: false, data: null });
+    }
+}
+
+const searchEmployeeController = async (req, res) => {
+    try {
+
+        console.log("> Search Employee by name API");
+
+        const { search } = req.query;
+
+        if (search) {
+            const records = await Employee.find({
+                emp_name: {
+                    $regex: search,
+                    $options: 'i'
+                }
+            });
+            
+            return res.status(200).json({ message: 'Records Searched based on Employee name', status: true, data: records });
+        }
 
 
-module.exports = { createEmployeeController, retrieveEmployeesController, retrieveSingleEmployeesController, deleteEmployeeController, upadateEmployeeController }
+    } catch (error) {
+        return res.status(500).json({ message: 'Internal Server Error', err: error, status: false, data: null });
+    }
+}
+
+
+module.exports = { createEmployeeController, retrieveEmployeesController, retrieveSingleEmployeesController, deleteEmployeeController, upadateEmployeeController, retrieveEmployeeDataByPaginationController, searchEmployeeController }

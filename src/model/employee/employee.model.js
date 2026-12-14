@@ -18,6 +18,6 @@ const employeeSchema = new mongoose.Schema({
 });
 
 
-const Employee = mongoose.model('employee',employeeSchema);
+const Employee = mongoose.model('employees',employeeSchema);
 
 module.exports = Employee;
